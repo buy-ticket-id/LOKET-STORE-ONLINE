@@ -2,7 +2,7 @@
 
 ## 1. Supabase project
 
-**Penting untuk project ETATIX yang sudah memiliki database:** jangan ikuti langkah project kosong di bawah dan jangan jalankan migration 001–003 lagi. Gunakan panduan `DEPLOY-ETATIX-MY-ID.md` dan periksa migration 004–010 setelah backup serta pemeriksaan skema. Terapkan hanya migration yang belum diterapkan.
+**Penting untuk project ETATIX yang sudah memiliki database:** jangan ikuti langkah project kosong di bawah dan jangan jalankan migration 001–003 lagi. Gunakan panduan `DEPLOY-ETATIX-MY-ID.md` dan migration tambahan 004–006 setelah backup serta pemeriksaan skema.
 
 ### Hanya jika benar-benar membuat project Supabase baru yang kosong
 1. Buat project Supabase dan simpan Project URL serta publishable/anon key.
@@ -13,19 +13,18 @@
    - `202611250004_checkout_buyer_details.sql`
    - `202611250005_admin_decision_validation.sql`
    - `202611250006_event_workflow_and_fixes.sql`
-   - `202611300007_super_admin_cms.sql`
-   - `202611300008_multi_category_checkout.sql`
-   - `202612010009_event_cover_upload.sql`
-   - `202612020010_admin_platform_organizer.sql`
 3. Pastikan semua query selesai tanpa error. Jangan menjalankan migration ulang sebagian secara manual.
 4. Buat akun ETATIX pertama melalui halaman Register. Salin UUID dari Authentication → Users.
 5. Tetapkan admin pertama lewat SQL Editor:
    `update public.etx_profiles set platform_role='admin' where id='UUID_USER_ADMIN';`
    Jalankan hanya untuk akun yang Anda kuasai.
 
-## 2. Environment website (Vercel/Next.js)
+## 2. Environment website
+Salin `.env.example` ke `.env.local`, lalu isi:
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
-Untuk source saat ini, website hanya memerlukan `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Kunci service-role dan Midtrans bukan environment Next.js; jangan menambahkannya ke Vercel tanpa perubahan source yang memang membutuhkannya.
+Jangan pernah memasukkan service role key atau Midtrans Server Key ke variabel `NEXT_PUBLIC_*`.
 
 ## 3. Edge Function secrets
 Set secrets pada Supabase:

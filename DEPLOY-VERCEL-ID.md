@@ -1,68 +1,48 @@
-# Panduan deploy LOKET STORE ke Vercel (bahasa Indonesia)
+# Panduan deploy ETATIX ke Vercel (bahasa Indonesia)
 
-> Gunakan deploy pertama untuk Preview/staging. Jangan menerima pembayaran sungguhan sebelum seluruh checklist di `CHECKLIST-QA-DEPLOY-ID.md` lulus.
+> Lakukan deploy awal untuk staging/demo. Jangan menerima pembayaran sungguhan sebelum semua test sandbox dan audit keamanan selesai.
 
 ## A. Persiapan
-1. Ekstrak seluruh isi ZIP ke satu folder project.
-2. Buat repository Git pribadi dan upload isi folder project (folder `app/`, `components/`, `lib/`, `public/`, `supabase/`, `package.json`, dan file konfigurasi).
-3. Jangan unggah `.env.local`, kredensial, token, atau file rahasia. `.env.example` hanya berisi placeholder dan boleh diunggah.
-4. Gunakan Node.js 20 atau versi yang didukung Next.js 15.
-5. Dari root project jalankan `npm install`. Simpan `package-lock.json` yang dihasilkan ke Git. Untuk build CI/Vercel yang reproducible, gunakan lockfile dan `npm ci`.
+1. Ekstrak folder `ETATIX_REBUILD` dari ZIP.
+2. Buat repository GitHub baru bernama `etatix-platform` dan upload seluruh isi folder (termasuk `package.json`, `app/`, `lib/`, `components/`, dan `supabase/`).
+3. Pastikan file `.env.local` TIDAK diunggah. `.env.example` boleh diunggah karena hanya berisi placeholder.
 
-## B. Environment Variables Vercel
-Aplikasi Next.js saat ini hanya membaca dua variabel Supabase publik berikut melalui `process.env`:
+## B. Import ke Vercel
+1. Login ke Vercel menggunakan akun GitHub.
+2. Pilih **Add New → Project**, lalu import repository `etatix-platform`.
+3. Framework preset: Next.js. Root Directory: `./` jika `package.json` berada di root repository.
+4. Sebelum deploy, isi Environment Variables berikut:
 
 | Name | Value | Keterangan |
 |---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Project URL Supabase | URL project |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publishable key / anon key | Kunci publik; keamanan data tetap wajib ditegakkan dengan RLS |
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL Supabase | URL project ETATIX |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publishable key / anon key | Boleh digunakan di browser dengan RLS aktif |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service role key | Rahasia server; jangan pernah beri awalan NEXT_PUBLIC_ |
+| `MIDTRANS_SERVER_KEY` | Server Key Midtrans | Gunakan Sandbox saat pengujian |
+| `MIDTRANS_SIGNATURE_SECRET_KEY` | Signature Key Midtrans | Rahasia webhook |
+| `MIDTRANS_IS_PRODUCTION` | `false` | Sandbox; ubah hanya setelah persetujuan launching |
 
-Tambahkan variabel tersebut pada environment Vercel yang diperlukan (Preview dan Production). Nilai lokal dapat disimpan di `.env.local` yang tidak boleh masuk Git.
+5. Klik **Deploy**. Tunggu build selesai. Jika gagal, buka Build Logs dan perbaiki error pertama yang muncul.
 
-**Jangan tambahkan `SUPABASE_SERVICE_ROLE_KEY`, `MIDTRANS_SERVER_KEY`, atau `MIDTRANS_SIGNATURE_SECRET_KEY` ke Vercel untuk konfigurasi aplikasi saat ini.** Source code yang disertakan membaca kredensial tersebut di Supabase Edge Functions melalui `Deno.env.get(...)`, bukan dari runtime Next.js. Jangan pernah memberi awalan `NEXT_PUBLIC_` pada secret.
+## C. Setelah deploy
+1. Buka domain Vercel hasil deploy dan uji halaman `/`, `/register`, `/login`, `/events`, `/my-tickets`, `/organizer`, `/organizer/scanner`, dan `/admin`.
+2. Pastikan Supabase Auth → URL Configuration menambahkan domain Vercel ke **Site URL** dan **Redirect URLs** (contoh `https://DOMAIN-ANDA.vercel.app/**`).
+3. Deploy Edge Functions dari folder `supabase/functions/` menggunakan Supabase CLI. Deploy fungsi: `etx-create-order`, `etx-midtrans-webhook`, `etx-my-tickets`, `etx-checkin`.
+4. Set secrets di Supabase Edge Functions sesuai nama yang dibaca masing-masing fungsi. Periksa source code fungsi terlebih dahulu; jangan menebak nama secret.
+5. Di dashboard Midtrans Sandbox, set Payment Notification URL ke `https://PROJECT_REF.supabase.co/functions/v1/etx-midtrans-webhook`.
+6. Uji pembayaran dengan akun dan metode Sandbox. Pastikan webhook mengubah order menjadi paid dan menerbitkan tiket tepat satu kali.
 
-## C. Import dan deploy Vercel
-1. Vercel → Add New → Project → import repository.
-2. Framework preset: Next.js.
-3. Root Directory: `.` jika `package.json` berada di root repository.
-4. Pastikan Build Command menggunakan `npm run build`.
-5. Deploy ke Preview terlebih dahulu. Jika build gagal, perbaiki error pertama dari Build Logs; jangan mengabaikan error lanjutan sebelum akar masalah selesai.
+## D. Pemeriksaan sebelum produksi
+- Uji RLS dengan customer, owner/manager organizer, check-in staff, dan admin.
+- Uji QR valid, QR tidak dikenal, QR tiket batal/refund, dan QR yang sudah check-in.
+- Uji webhook duplikat, signature salah, pembayaran pending, settlement, expire, dan deny.
+- Pastikan tidak ada service role key, Midtrans Server Key, atau Signature Key di bundle browser, GitHub, atau screenshot publik.
+- Siapkan kebijakan refund, privasi, syarat layanan, dukungan pelanggan, monitoring, backup, dan prosedur payout manual.
+- Payout bank otomatis belum diimplementasikan. Tabel payout saat ini hanya fondasi permintaan dan pencatatan; jangan menjanjikan transfer otomatis.
 
-## D. Supabase database
-Lihat `README.md` dan `DEPLOY-ETATIX-MY-ID.md` untuk urutan migrasi lengkap 001–010. Untuk project baru kosong, terapkan semua migration 001 sampai 010 secara berurutan. Untuk project existing, backup dahulu, periksa migration history/skema, lalu terapkan hanya migration yang belum pernah diterapkan. Jangan menjalankan ulang migration yang sudah sukses.
+## Batasan versi ini
+Paket ini adalah fondasi aplikasi dan UI awal, bukan produk produksi yang sudah lulus QA. Dashboard admin saat ini terutama menangani review pengajuan organizer; dashboard finansial penuh, moderasi event lengkap, refund, laporan komprehensif, dan disbursement payout otomatis masih perlu dibangun dan diuji.
 
-## E. Supabase Edge Functions dan Midtrans
-1. Deploy empat function dari `supabase/functions/`: `etx-create-order`, `etx-midtrans-webhook`, `etx-my-tickets`, `etx-checkin`.
-2. Atur secrets di Supabase Edge Functions → Secrets, bukan di Vercel:
-   - `MIDTRANS_SERVER_KEY` (Sandbox)
-   - `MIDTRANS_SIGNATURE_SECRET_KEY` (Sandbox)
-   - `MIDTRANS_IS_PRODUCTION=false`
-   - `ETATIX_SITE_URL` (URL Preview/staging yang akan menerima pembeli kembali)
-3. `SUPABASE_URL`, `SUPABASE_ANON_KEY`, dan `SUPABASE_SERVICE_ROLE_KEY` adalah environment bawaan Supabase Edge Functions. Pastikan tersedia pada project; jangan menyalin service-role key ke browser atau Git.
-4. Midtrans Sandbox → Payment Notification URL:
-   `https://<PROJECT_REF>.supabase.co/functions/v1/etx-midtrans-webhook`
-5. Ikuti `MIDTRANS-SETUP-ID.md` dan checklist QA. Pastikan URL `ETATIX_SITE_URL` sesuai domain tempat aplikasi diuji.
 
-Contoh perintah CLI:
-```bash
-supabase login
-supabase link --project-ref YOUR_PROJECT_REF
-supabase functions deploy etx-create-order
-supabase functions deploy etx-my-tickets
-supabase functions deploy etx-checkin
-supabase functions deploy etx-midtrans-webhook --no-verify-jwt
-```
-
-Webhook dibuat publik agar Midtrans dapat mengirim notifikasi; verifikasi signature wajib dilakukan oleh function. Jangan menghapus verifikasi signature.
-
-## F. Supabase Auth dan domain
-1. Authentication → URL Configuration: set Site URL ke domain staging/produksi yang sesuai.
-2. Tambahkan Redirect URLs yang benar-benar dipakai, misalnya `https://DOMAIN-ANDA.vercel.app/**`.
-3. Untuk domain kustom, tambahkan domain melalui Vercel → Settings → Domains dan ikuti persis instruksi DNS yang ditampilkan Vercel. Jangan menebak record DNS.
-4. Pastikan HTTPS aktif dan `ETATIX_SITE_URL` di Supabase Edge Function sesuai domain aktif.
-
-## G. Batasan dan gerbang produksi
-- Build, lint, typecheck, browser, database, RLS, Edge Functions, dan Midtrans harus diuji; ZIP source tidak membuktikan layanan tersebut sudah berjalan.
-- Pembayaran tetap Sandbox (`MIDTRANS_IS_PRODUCTION=false`) sampai seluruh pengujian lulus dan pemilik akun menyetujui perpindahan ke Production.
-- Payout bank otomatis, refund otomatis, email/WhatsApp tiket, dan beberapa laporan lanjutan belum boleh dijanjikan sebagai fitur siap pakai.
-- Lihat `CHECKLIST-QA-DEPLOY-ID.md` untuk daftar uji dan kriteria go/no-go.
+## Update Super Admin (30 November 2026)
+Setelah backup database, jalankan migration `supabase/migrations/202611300007_super_admin_cms.sql` melalui Supabase SQL Editor. Migration ini menambahkan tabel banner, bucket media publik dengan kebijakan upload khusus admin, dan akses laporan pesanan/tiket bagi Super Admin. Deploy ulang aplikasi Next.js setelah perubahan kode.

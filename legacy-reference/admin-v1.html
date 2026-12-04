@@ -5,31 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="Dashboard pengelolaan event dan tiket ETATIX.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Dashboard Pemilik — ETATIX">
-<meta property="og:description" content="Dashboard pengelolaan event dan tiket ETATIX.">
-<meta property="og:image" content="../public/loket-store-logo.webp">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="../public/logo.svg" type="image/svg+xml">
 <meta name="theme-color" content="#10182c">
 <title>Dashboard Pemilik — ETATIX</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--navy:#10182c;--panel:#18233b;--panel2:#202e49;--blue:#2f6fe4;--cyan:#57d5d0;--text:#edf3ff;--muted:#9aabc9;--line:#2c3b59;--red:#ff687d;--green:#42c99a}
+:root{--navy:#10182c;--panel:#18233b;--panel2:#202e49;--blue:#3978f6;--cyan:#57d5d0;--text:#edf3ff;--muted:#9aabc9;--line:#2c3b59;--red:#ff687d;--green:#42c99a}
 *{box-sizing:border-box}body{margin:0;background:#0c1425;color:var(--text);font:14px 'Plus Jakarta Sans',sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.side{background:#101a30;border-right:1px solid var(--line);padding:24px 16px;position:sticky;top:0;height:100vh}.brand{font-size:22px;font-weight:800;letter-spacing:1px;margin:4px 10px 30px}.brand span{color:var(--cyan)}.ownerlabel{font-size:10px;letter-spacing:1.5px;color:var(--muted);padding:0 12px 12px}.nav button{width:100%;display:flex;gap:12px;align-items:center;padding:12px;border-radius:10px;color:var(--muted);background:none;text-align:left;margin:3px 0;font-weight:700}.nav button.active,.nav button:hover{background:#223453;color:#fff}.nav b{font-size:17px;width:20px;text-align:center}.sidebottom{position:absolute;bottom:20px;left:16px;right:16px}.main{padding:28px;max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}.top h1{margin:0;font-size:25px}.muted{color:var(--muted)}.btn{background:var(--blue);color:white;padding:10px 15px;border-radius:9px;font-weight:800}.btn.secondary{background:#293a59}.btn.danger{background:#713246}.btn.ghost{background:transparent;border:1px solid var(--line)}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px}.stat small{color:var(--muted);font-weight:700}.stat strong{display:block;font-size:26px;margin-top:9px}.panel{margin:16px 0}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.panel h2{font-size:17px;margin:0}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px}td{font-size:13px}.pill{display:inline-block;border-radius:99px;background:#233858;color:#bcd3ff;padding:5px 9px;font-size:11px;font-weight:800}.pill.green{background:#173e3b;color:#78e1c2}.pill.orange{background:#493923;color:#ffd18a}.actions{display:flex;gap:7px;flex-wrap:wrap}.small{padding:7px 10px;font-size:11px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;background:#0e192d;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:11px;outline:none}.field textarea{min-height:95px;resize:vertical}.field.full{grid-column:1/-1}.modal{position:fixed;inset:0;background:#050b16cc;display:grid;place-items:center;padding:16px;z-index:10}.modalbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(700px,100%);max-height:92vh;overflow:auto}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modalhead h2{margin:0}.notice{padding:12px;border-radius:10px;background:#263957;color:#d6e4ff;margin:12px 0;line-height:1.6}.notice.error{background:#482735;color:#ffc2ca}.notice.ok{background:#173c37;color:#a6f0d8}.loginwrap{min-height:100vh;display:grid;place-items:center;padding:20px}.login{width:min(430px,100%);background:var(--panel);border:1px solid var(--line);padding:28px;border-radius:18px}.login h1{margin:0 0 6px}.login .field{margin:14px 0}.empty{text-align:center;padding:35px;color:var(--muted)}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.toolbar input{background:#0e192d;border:1px solid var(--line);color:white;padding:10px;border-radius:9px}.toast{position:fixed;right:18px;bottom:18px;background:#253957;padding:13px 17px;border-radius:10px;z-index:20;box-shadow:0 8px 30px #0006}.mobilebar{display:none}.banner-preview{width:100%;max-height:220px;object-fit:cover;border-radius:10px;background:#0e192d;border:1px solid var(--line);margin-top:8px}.cover-preview{width:100%;max-height:240px;object-fit:cover;border-radius:10px;background:#0e192d;border:1px solid var(--line);margin-top:8px}.cover-upload-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.banner-row{display:flex;align-items:center;gap:12px;min-width:560px}.banner-thumb{width:112px;height:58px;object-fit:cover;border-radius:8px;background:#0e192d}.upload-help{font-size:11px;color:var(--muted);line-height:1.6}.file-input{padding:9px!important}
 :focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
 button:disabled{opacity:.55;cursor:not-allowed}
-.skip-link{position:absolute;left:8px;top:-48px;z-index:30;padding:10px 14px;border-radius:8px;background:#fff;color:#10182c;font-weight:800}
-.skip-link:focus{top:8px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 @media(max-width:850px){.shell{grid-template-columns:1fr}.side{position:relative;height:auto;padding:12px}.brand{margin:5px 8px 12px}.ownerlabel,.sidebottom{display:none}.nav{display:flex;overflow:auto;gap:4px}.nav button{white-space:nowrap;width:auto;margin:0;padding:9px}.main{padding:18px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.top h1{font-size:20px}.cards{gap:9px}.stat{padding:13px}.stat strong{font-size:21px}}
 </style>
 </head>
 <body>
-<a id="skipLink" class="skip-link" href="#loginView">Lewati ke konten</a>
 <div id="loginView" class="loginwrap">
  <div class="login">
   <div class="brand">ETA<span>TIX</span></div>
@@ -39,7 +30,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password akun Supabase"></div>
   <button class="btn" id="loginBtn" style="width:100%">Masuk ke Dashboard</button>
   <p class="muted" style="font-size:11px;line-height:1.6;margin-top:16px">Akses dibatasi di sisi database melalui fungsi etx_is_owner(). Mengetahui URL halaman ini saja tidak memberikan akses admin.</p>
-  <p><a href="index-v1.html" style="color:var(--cyan)">← Kembali ke website</a></p>
+  <p><a href="index.html" style="color:var(--cyan)">← Kembali ke website</a></p>
  </div>
 </div>
 <div id="adminView" class="shell hidden">
@@ -68,17 +59,17 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <form id="eventForm">
    <input id="eventId" type="hidden">
    <div class="formgrid">
-    <div class="field"><label for="evTitle">Judul event *</label><input id="evTitle" required maxlength="180"></div>
-    <div class="field"><label for="evSlug">Slug URL *</label><input id="evSlug" required maxlength="180"></div>
-    <div class="field"><label for="evCategory">Kategori</label><input id="evCategory" placeholder="Musik, Pameran, Olahraga..."></div>
-    <div class="field"><label for="evCity">Kota</label><input id="evCity"></div>
-    <div class="field"><label for="evVenue">Nama venue</label><input id="evVenue"></div>
-    <div class="field"><label for="evAddress">Alamat venue</label><input id="evAddress"></div>
-    <div class="field"><label for="evStart">Mulai *</label><input id="evStart" type="datetime-local" required></div>
-    <div class="field"><label for="evEnd">Selesai</label><input id="evEnd" type="datetime-local"></div>
-    <input id="evCover" type="hidden"><input id="evCoverPath" type="hidden"><div class="field full"><label for="evCoverFile">Gambar cover event</label><input class="file-input" id="evCoverFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><div class="upload-help">Pilih gambar langsung dari galeri HP atau komputer. Format JPG, PNG, WEBP, atau GIF. Maksimal 5 MB. Gambar akan diunggah otomatis ke Supabase Storage saat event disimpan.</div><img id="evCoverPreview" class="cover-preview hidden" width="800" height="450" alt="Pratinjau cover event"><div class="cover-upload-actions"><button type="button" class="btn secondary small hidden" id="removeEvCover">Hapus pilihan gambar</button><span class="upload-help" id="evCoverStatus">Belum ada gambar cover.</span></div></div>
-    <div class="field full"><label for="evDescription">Deskripsi</label><textarea id="evDescription"></textarea></div>
-    <div class="field"><label for="evStatus">Status</label><select id="evStatus"><option value="draft">Draft</option><option value="published">Published</option><option value="cancelled">Cancelled</option></select></div>
+    <div class="field"><label>Judul event *</label><input id="evTitle" required maxlength="180"></div>
+    <div class="field"><label>Slug URL *</label><input id="evSlug" required maxlength="180"></div>
+    <div class="field"><label>Kategori</label><input id="evCategory" placeholder="Musik, Pameran, Olahraga..."></div>
+    <div class="field"><label>Kota</label><input id="evCity"></div>
+    <div class="field"><label>Nama venue</label><input id="evVenue"></div>
+    <div class="field"><label>Alamat venue</label><input id="evAddress"></div>
+    <div class="field"><label>Mulai *</label><input id="evStart" type="datetime-local" required></div>
+    <div class="field"><label>Selesai</label><input id="evEnd" type="datetime-local"></div>
+    <input id="evCover" type="hidden"><input id="evCoverPath" type="hidden"><div class="field full"><label for="evCoverFile">Gambar cover event</label><input class="file-input" id="evCoverFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><div class="upload-help">Pilih gambar langsung dari galeri HP atau komputer. Format JPG, PNG, WEBP, atau GIF. Maksimal 5 MB. Gambar akan diunggah otomatis ke Supabase Storage saat event disimpan.</div><img id="evCoverPreview" class="cover-preview hidden" alt="Pratinjau cover event"><div class="cover-upload-actions"><button type="button" class="btn secondary small hidden" id="removeEvCover">Hapus pilihan gambar</button><span class="upload-help" id="evCoverStatus">Belum ada gambar cover.</span></div></div>
+    <div class="field full"><label>Deskripsi</label><textarea id="evDescription"></textarea></div>
+    <div class="field"><label>Status</label><select id="evStatus"><option value="draft">Draft</option><option value="published">Published</option><option value="cancelled">Cancelled</option></select></div>
    </div>
    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px"><button type="button" class="btn secondary" id="cancelEvent">Batal</button><button class="btn" id="eventSaveBtn" type="submit">Simpan Event</button></div>
   </form>
@@ -91,13 +82,13 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <form id="bannerForm">
    <input id="bannerId" type="hidden"><input id="bannerOldPath" type="hidden">
    <div class="formgrid">
-    <div class="field full"><label for="bannerFile">Gambar banner *</label><input class="file-input" id="bannerFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required><div class="upload-help">Format JPG, PNG, WEBP, atau GIF. Maksimal 5 MB. Disarankan rasio gambar 3:1.</div><img id="bannerPreview" class="banner-preview hidden" width="1200" height="400" alt="Pratinjau banner"></div>
-    <div class="field"><label for="bannerTitle">Judul banner *</label><input id="bannerTitle" required maxlength="120"></div>
-    <div class="field"><label for="bannerTag">Label kecil</label><input id="bannerTag" maxlength="40" placeholder="PROMO SPESIAL"></div>
-    <div class="field full"><label for="bannerSub">Subjudul</label><input id="bannerSub" maxlength="180"></div>
-    <div class="field full"><label for="bannerLink">Link tujuan (opsional)</label><input id="bannerLink" type="text" maxlength="500" placeholder="#/explore atau https://... "></div>
-    <div class="field"><label for="bannerOrder">Urutan tampil</label><input id="bannerOrder" type="number" min="0" step="1" value="0"></div>
-    <div class="field"><label for="bannerActive">Status</label><select id="bannerActive"><option value="true">Aktif</option><option value="false">Nonaktif</option></select></div>
+    <div class="field full"><label>Gambar banner *</label><input class="file-input" id="bannerFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required><div class="upload-help">Format JPG, PNG, WEBP, atau GIF. Maksimal 5 MB. Disarankan rasio gambar 3:1.</div><img id="bannerPreview" class="banner-preview hidden" alt="Pratinjau banner"></div>
+    <div class="field"><label>Judul banner *</label><input id="bannerTitle" required maxlength="120"></div>
+    <div class="field"><label>Label kecil</label><input id="bannerTag" maxlength="40" placeholder="PROMO SPESIAL"></div>
+    <div class="field full"><label>Subjudul</label><input id="bannerSub" maxlength="180"></div>
+    <div class="field full"><label>Link tujuan (opsional)</label><input id="bannerLink" type="text" maxlength="500" placeholder="#/explore atau https://... "></div>
+    <div class="field"><label>Urutan tampil</label><input id="bannerOrder" type="number" min="0" step="1" value="0"></div>
+    <div class="field"><label>Status</label><select id="bannerActive"><option value="true">Aktif</option><option value="false">Nonaktif</option></select></div>
    </div>
    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px"><button type="button" class="btn secondary" id="cancelBanner">Batal</button><button class="btn" id="saveBannerBtn" type="submit">Upload & Simpan Banner</button></div>
   </form>
@@ -110,19 +101,18 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <form id="ticketForm">
    <input id="ticketId" type="hidden">
    <div class="formgrid">
-    <div class="field full"><label for="ticketEvent">Event *</label><select id="ticketEvent" required></select></div>
-    <div class="field"><label for="ticketName">Nama tiket *</label><input id="ticketName" required></div>
-    <div class="field"><label for="ticketPrice">Harga (Rupiah) *</label><input id="ticketPrice" type="number" min="0" required></div>
-    <div class="field"><label for="ticketQuota">Kuota *</label><input id="ticketQuota" type="number" min="1" required></div>
-    <div class="field"><label for="ticketSold">Terjual</label><input id="ticketSold" type="number" min="0" value="0"></div>
-    <div class="field"><label for="ticketActive">Aktif</label><select id="ticketActive"><option value="true">Ya</option><option value="false">Tidak</option></select></div>
+    <div class="field full"><label>Event *</label><select id="ticketEvent" required></select></div>
+    <div class="field"><label>Nama tiket *</label><input id="ticketName" required></div>
+    <div class="field"><label>Harga (Rupiah) *</label><input id="ticketPrice" type="number" min="0" required></div>
+    <div class="field"><label>Kuota *</label><input id="ticketQuota" type="number" min="1" required></div>
+    <div class="field"><label>Terjual</label><input id="ticketSold" type="number" min="0" value="0"></div>
+    <div class="field"><label>Aktif</label><select id="ticketActive"><option value="true">Ya</option><option value="false">Tidak</option></select></div>
    </div>
    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px"><button type="button" class="btn secondary" id="cancelTicket">Batal</button><button class="btn" type="submit">Simpan Jenis Tiket</button></div>
   </form>
  </div>
 </div>
 <div id="toast" class="toast hidden"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 <script>
 "use strict";
 const SUPABASE_URL="https://vnlmfkqabjoukigslniq.supabase.co";
@@ -137,7 +127,7 @@ const money=v=>"Rp"+Number(v||0).toLocaleString("id-ID");
 function toast(s){$("toast").textContent=s;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),3200)}
 function notice(id,msg,bad=false){$(id).textContent=msg;$(id).classList.remove("hidden","error","ok");$(id).classList.add(bad?"error":"ok")}
 function hide(id){$(id).classList.add("hidden")}
-function showLogin(msg=""){ $("skipLink").href="#loginView";$("loginView").classList.remove("hidden");$("adminView").classList.add("hidden");hide("loginNotice");if(msg)notice("loginNotice",msg,true)}
+function showLogin(msg=""){ $("loginView").classList.remove("hidden");$("adminView").classList.add("hidden");hide("loginNotice");if(msg)notice("loginNotice",msg,true)}
 async function ownerCheck(){
  const {data,error}=await sb.rpc("etx_is_owner");
  if(error)throw new Error("Pemeriksaan pemilik gagal. Jalankan migration SQL ETATIX dan pastikan akun Anda terdaftar. Detail: "+error.message);
@@ -148,7 +138,7 @@ async function boot(){
  if(!SUPABASE_CONFIGURED){showLogin("Supabase belum dikonfigurasi. Isi publishable key lengkap pada SUPABASE_KEY di admin.html. Pastikan pustaka Supabase dapat dimuat.");return}
  const {data:{session}}=await sb.auth.getSession();
  if(!session){showLogin();return}
- try{await ownerCheck();$("skipLink").href="#content";$("loginView").classList.add("hidden");$("adminView").classList.remove("hidden");$("ownerEmail").textContent=session.user.email||"Pemilik";await loadTab(currentTab)}
+ try{await ownerCheck();$("loginView").classList.add("hidden");$("adminView").classList.remove("hidden");$("ownerEmail").textContent=session.user.email||"Pemilik";await loadTab(currentTab)}
  catch(e){await sb.auth.signOut();showLogin(e.message)}
 }
 $("loginBtn").onclick=async()=>{
@@ -306,7 +296,7 @@ $("ticketForm").onsubmit=async e=>{e.preventDefault();const id=$("ticketId").val
 async function bannersPage(){
  const {data,error}=await sb.from("etx_banners").select("*").order("sort_order",{ascending:true}).order("created_at",{ascending:false});
  if(error)throw error;cache.banners=data||[];
- const rows=cache.banners.map(b=>`<tr><td><div class="banner-row"><img class="banner-thumb" src="${esc(b.image_url)}" alt="" width="112" height="58" loading="lazy"><div><strong>${esc(b.title)}</strong><div class="muted">${esc(b.tag||"")}</div></div></div></td><td>${Number(b.sort_order)||0}</td><td><span class="pill ${b.is_active?'green':'orange'}">${b.is_active?'Aktif':'Nonaktif'}</span></td><td><div class="actions"><button class="btn secondary small" onclick="editBanner('${b.id}')">Edit</button><button class="btn danger small" onclick="deleteBanner('${b.id}')">Hapus</button></div></td></tr>`).join("");
+ const rows=cache.banners.map(b=>`<tr><td><div class="banner-row"><img class="banner-thumb" src="${esc(b.image_url)}" alt=""><div><strong>${esc(b.title)}</strong><div class="muted">${esc(b.tag||"")}</div></div></div></td><td>${Number(b.sort_order)||0}</td><td><span class="pill ${b.is_active?'green':'orange'}">${b.is_active?'Aktif':'Nonaktif'}</span></td><td><div class="actions"><button class="btn secondary small" onclick="editBanner('${b.id}')">Edit</button><button class="btn danger small" onclick="deleteBanner('${b.id}')">Hapus</button></div></td></tr>`).join("");
  $("content").innerHTML=`<div class="panel"><div class="panelhead"><div><h2>Banner Promosi</h2><p class="muted">Upload gambar dan atur banner yang tampil di halaman utama website.</p></div><button class="btn small" onclick="openBanner()">+ Upload Banner</button></div><div class="notice">Gambar disimpan di Supabase Storage (${BANNER_BUCKET}). Banner aktif ditampilkan di halaman utama sesuai urutan.</div>${rows?`<div class="tablewrap"><table><thead><tr><th>Banner</th><th>Urutan</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="empty">Belum ada banner. Tekan Upload Banner untuk menambahkan.</div>'}</div>`;
 }
 function openBanner(r=null){

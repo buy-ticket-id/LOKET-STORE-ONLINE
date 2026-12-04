@@ -7,7 +7,7 @@ Paket ini menyiapkan aplikasi Next.js untuk dipublikasikan melalui Vercel, memak
 - Domain target: `https://etatix.my.id`.
 - Pembayaran diset ke Sandbox (`MIDTRANS_IS_PRODUCTION=false`).
 - Jangan aktifkan Production sebelum transaksi Sandbox, webhook, penerbitan tiket, dan pengujian keamanan berhasil.
-- Database existing dipertahankan. Migration 001–003 jangan dijalankan ulang. Migration proyek saat ini berjumlah 10 file (001–010); untuk database existing, setiap migration tambahan hanya boleh diterapkan jika belum tercatat/tercermin pada skema database.
+- Database existing dipertahankan. Migration 001–003 jangan dijalankan ulang.
 - Migration tambahan `supabase/migrations/202611250004_checkout_buyer_details.sql` menambahkan detail pembeli dan overload RPC checkout. Jalankan hanya setelah backup dan verifikasi bahwa migration ini belum pernah diterapkan.
 - ZIP tidak berisi kredensial Midtrans atau Supabase service role.
 
@@ -37,22 +37,9 @@ Jangan masukkan Server Key Midtrans, Signature Secret Key, atau Supabase service
 4. Jika belum ada, jalankan file `supabase/migrations/202611250004_checkout_buyer_details.sql` satu kali.
 5. Jalankan `supabase/migrations/202611250005_admin_decision_validation.sql` satu kali untuk hardening validasi keputusan admin.
 6. Jalankan `supabase/migrations/202611250006_event_workflow_and_fixes.sql` satu kali (hak tabel organizer, moderasi event admin, perbaikan settlement, jadwal pg_cron). Jika notice menyatakan pg_cron tidak aktif, aktifkan di Database → Extensions lalu jalankan ulang bagian cron, atau jadwalkan `select public.etx_expire_pending_orders();` setiap menit.
-7. Setelah 006, periksa dan terapkan migration berikut satu per satu jika belum pernah diterapkan:
-   - `202611300007_super_admin_cms.sql` — tabel/banner CMS, bucket media, kebijakan Storage/RLS, akses admin.
-   - `202611300008_multi_category_checkout.sql` — checkout beberapa kategori tiket dalam satu order.
-   - `202612010009_event_cover_upload.sql` — upload cover event oleh admin/organizer.
-   - `202612020010_admin_platform_organizer.sql` — organizer platform LOKET STORE dan alur Super Admin terkait.
-8. Jangan menjalankan ulang migration yang sudah diterapkan. Gunakan riwayat migration Supabase dan pemeriksaan skema; jangan menganggap semua project existing sudah berhenti pada migration 003.
+7. Jangan menjalankan ulang migration 001, 002, atau 003 pada database existing.
 
-## 3. Environment website di Vercel
-
-Aplikasi Next.js pada source ini membaca hanya:
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-
-Tambahkan kedua nilai tersebut di Vercel Preview/Production sesuai domain. Source Next.js tidak membaca `SUPABASE_SERVICE_ROLE_KEY` atau kunci Midtrans. Jangan menaruh secret tersebut di Vercel atau variabel `NEXT_PUBLIC_*`.
-
-## 4. Edge Function Secrets Supabase
+## 3. Edge Function Secrets Supabase
 
 Supabase Dashboard → Project Settings / Edge Functions → Secrets. Set nilai berikut:
 
@@ -65,7 +52,7 @@ Supabase Dashboard → Project Settings / Edge Functions → Secrets. Set nilai 
 
 Edge Functions juga memerlukan environment bawaan Supabase `SUPABASE_URL`, `SUPABASE_ANON_KEY`, dan `SUPABASE_SERVICE_ROLE_KEY`. Pastikan tersedia secara otomatis/di konfigurasi project. Jangan pernah membagikan service role key.
 
-## 5. Deploy Edge Functions
+## 4. Deploy Edge Functions
 
 Pasang Supabase CLI dan login:
 
@@ -80,18 +67,17 @@ supabase functions deploy etx-checkin
 
 Webhook harus dapat menerima POST publik dari Midtrans; validasi signature dilakukan di dalam function. Fungsi create-order tetap memerlukan autentikasi pengguna.
 
-## 6. Vercel
+## 5. Vercel
 
 1. Push folder project ini ke repository Git pribadi.
 2. Vercel → Add New → Project → Import repository.
 3. Framework preset: Next.js. Root Directory: `.` (folder `etatix_work` jika mengimpor repository induk).
-4. Tambahkan environment variables untuk Preview/Production sesuai kebutuhan (sama seperti bagian 3):
+4. Tambahkan environment variables untuk Production, Preview, dan Development sesuai kebutuhan:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   Jangan tambahkan service-role key atau secret Midtrans ke Vercel; secrets pembayaran berada di Supabase Edge Functions.
 5. Deploy.
 
-## 7. Domain etatix.my.id
+## 6. Domain etatix.my.id
 
 1. Vercel Project → Settings → Domains → Add `etatix.my.id`.
 2. Ikuti record DNS yang ditampilkan Vercel untuk domain tersebut. Jangan menebak record; nilai dapat berbeda menurut konfigurasi project.
@@ -99,7 +85,7 @@ Webhook harus dapat menerima POST publik dari Midtrans; validasi signature dilak
 4. Tunggu status domain valid dan HTTPS aktif.
 5. Pastikan `ETATIX_SITE_URL` di Supabase tetap `https://etatix.my.id`.
 
-## 8. Supabase Auth URL Configuration
+## 7. Supabase Auth URL Configuration
 
 Authentication → URL Configuration:
 - Site URL: `https://etatix.my.id`
@@ -107,7 +93,7 @@ Authentication → URL Configuration:
 
 Periksa juga template email Auth agar menggunakan domain publik yang benar.
 
-## 9. Midtrans Sandbox Notification URL
+## 8. Midtrans Sandbox Notification URL
 
 Daftarkan Payment Notification URL di dashboard Midtrans Sandbox:
 
@@ -115,7 +101,7 @@ Daftarkan Payment Notification URL di dashboard Midtrans Sandbox:
 
 Ganti `YOUR_PROJECT_REF` dengan project ref Supabase Anda. Jangan mendaftarkan URL website sebagai webhook; endpoint harus Edge Function tersebut.
 
-## 10. Checklist uji sebelum publik
+## 9. Checklist uji sebelum publik
 
 - [ ] Domain Vercel valid dan HTTPS aktif.
 - [ ] Login dan registrasi dapat kembali ke halaman event.
@@ -131,14 +117,14 @@ Ganti `YOUR_PROJECT_REF` dengan project ref Supabase Anda. Jangan mendaftarkan U
 - [ ] Expired/deny/cancel melepaskan reservasi sesuai mekanisme database.
 - [ ] RLS diuji untuk user, organizer, dan admin.
 
-## 11. Catatan keamanan
+## Catatan keamanan
 
 Nomor identitas dan alamat adalah data pribadi. Batasi akses tabel dan API, jangan tampilkan detail tersebut di halaman publik atau log, dan tentukan kebijakan retensi/penghapusan. Review RLS dan SECURITY DEFINER functions sebelum produksi.
 
-## 12. Penting
+## Penting
 
 Paket ini merupakan source deployment candidate, bukan bukti bahwa deployment atau transaksi live telah berhasil. Build, konfigurasi akun, DNS, webhook, dan transaksi Sandbox harus diuji pada akun pemilik project sebelum membuka penjualan. Gunakan Sandbox sampai seluruh checklist lulus.
 
 
 ## Update Super Admin (30 November 2026)
-Migration Super Admin/CMS tidak berhenti di 007. Setelah backup dan verifikasi, terapkan migration 007, 008, 009, dan 010 secara berurutan jika masing-masing belum diterapkan. Lihat bagian 2 dan `CHECKLIST-QA-DEPLOY-ID.md`. Jangan menjalankan ulang migration yang sudah sukses.
+Setelah backup database, jalankan migration `supabase/migrations/202611300007_super_admin_cms.sql` melalui Supabase SQL Editor. Migration ini menambahkan tabel banner, bucket media publik dengan kebijakan upload khusus admin, dan akses laporan pesanan/tiket bagi Super Admin. Deploy ulang aplikasi Next.js setelah perubahan kode.

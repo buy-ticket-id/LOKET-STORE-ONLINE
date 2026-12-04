@@ -45,7 +45,7 @@ supabase functions deploy etx-my-tickets
 supabase functions deploy etx-checkin
 supabase functions deploy etx-midtrans-webhook --no-verify-jwt
 ```
-Set *Payment Notification URL* di Midtrans ke `https://<project-ref>.supabase.co/functions/v1/etx-midtrans-webhook`. Detail: `MIDTRANS-SETUP-ID.md`, deploy Vercel: `DEPLOY-VERCEL-ID.md`, `DEPLOY-ETATIX-MY-ID.md`. Checklist pengujian dan kriteria sebelum produksi: `CHECKLIST-QA-DEPLOY-ID.md`.
+Set *Payment Notification URL* di Midtrans ke `https://<project-ref>.supabase.co/functions/v1/etx-midtrans-webhook`. Detail: `MIDTRANS-SETUP-ID.md`, deploy Vercel: `DEPLOY-VERCEL-ID.md`, `DEPLOY-ETATIX-MY-ID.md`.
 
 ## 4. Alur penggunaan
 1. Pengguna `/register` → `/organizer/apply` → admin menyetujui di `/admin`.
@@ -66,15 +66,9 @@ Jalankan migration 007–010 setelah migration 001–006 (atau jalankan hanya mi
 
 E-ticket tetap diterbitkan otomatis oleh webhook Midtrans setelah status pembayaran terverifikasi; dashboard hanya menampilkan data tiket yang sudah diterbitkan. Penghapusan event yang sudah memiliki transaksi dapat ditolak oleh foreign key agar riwayat pembelian tetap utuh.
 
-## Environment variables — batas website dan Edge Functions
-
-Di Vercel/Next.js gunakan hanya `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` sesuai `.env.example`. Source Next.js saat ini tidak membaca service-role key atau kredensial Midtrans. Simpan `MIDTRANS_SERVER_KEY`, `MIDTRANS_SIGNATURE_SECRET_KEY`, `MIDTRANS_IS_PRODUCTION`, dan `ETATIX_SITE_URL` sebagai secrets Supabase Edge Functions. Environment bawaan `SUPABASE_URL`, `SUPABASE_ANON_KEY`, dan `SUPABASE_SERVICE_ROLE_KEY` harus tersedia untuk Edge Functions. Jangan pernah mengekspos secret melalui `NEXT_PUBLIC_*`, browser, atau Git.
-
-Untuk instalasi reproducible, jalankan `npm install`, commit `package-lock.json` yang dihasilkan, lalu gunakan `npm ci` pada CI/deploy. ZIP sumber ini belum menyertakan lockfile.
-
 ## Header bersama
 Seluruh route memakai identitas LOKET STORE melalui `components/site-header.tsx` dan `app/layout.tsx`. Desainnya mengikuti header pada `legacy-reference/index-v1.html` karena tidak ada `index.html` aktif di root project. Logo LOKET STORE menggunakan `public/loket-store-logo.webp` (logo lama tetap disimpan sebagai referensi).
 
 
-## Catatan pembaruan Super Admin (migration 007–010)
+## Catatan pembaruan Super Admin (migration 010)
 Di `/admin` → tab **Event**, gunakan tombol **Buat / gunakan organizer LOKET STORE** satu kali. Setelah itu pilih organizer LOKET STORE untuk membuat event langsung sebagai Super Admin. Bagian **Kelola kategori tiket** dapat menambah kategori tambahan, mengubah harga/kuota, menonaktifkan, atau menghapus kategori yang belum memiliki reservasi/penjualan. Kategori dengan transaksi tidak dapat dihapus demi menjaga jejak pesanan; nonaktifkan saja.

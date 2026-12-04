@@ -7,11 +7,6 @@
 <meta name="color-scheme" content="light">
 <title>ETATIX — Platform Tiket Event</title>
 <meta name="description" content="ETATIX — marketplace tiket konser, pameran, teater, olahraga, wahana, dan berbagai event dari banyak EO.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="ETATIX — Platform Tiket Event">
-<meta property="og:description" content="Marketplace tiket konser, pameran, teater, olahraga, wahana, dan berbagai event dari banyak EO.">
-<meta property="og:image" content="../public/loket-store-logo.webp">
-<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%231D3A9E'/><path d='M4.5 9a2 2 0 0 0 0 6v1.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V15a2 2 0 0 1 0-6V7.5a1 1 0 0 0-1-1h-13a1 1 0 0 0-1 1z' fill='white'/><line x1='14.5' y1='7' x2='14.5' y2='17' stroke='%231D3A9E' stroke-width='1.4' stroke-dasharray='2 2'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -303,7 +298,7 @@ h1,h2,h3,h4{line-height:1.3}
 <header class="header">
   <div class="header-inner">
     <a class="logo" href="#/" aria-label="ETATIX — Beranda">
-      <span class="logoico"><img src="../public/logo.svg" alt="" width="42" height="42" onerror="this.onerror=null;this.style.display='none'"></span>
+      <span class="logoico"><img src="logo.svg" alt="" width="42" height="42" onerror="this.onerror=null;this.style.display='none'"></span>
       <span class="brandname"><strong>ETATIX</strong><em>TIX</em></span>
     </a>
     <div class="header-actions">
@@ -340,7 +335,7 @@ h1,h2,h3,h4{line-height:1.3}
     <div class="footer-grid">
       <div>
         <a class="logo" href="#/" aria-label="ETATIX — Beranda">
-          <span class="logoico"><img src="../public/logo.svg" alt="" width="42" height="42" onerror="this.onerror=null;this.style.display='none'"></span>
+          <span class="logoico"><img src="logo.svg" alt="" width="42" height="42" onerror="this.onerror=null;this.style.display='none'"></span>
           <span class="brandname"><strong>ETATIX</strong><em>TIX</em></span>
         </a>
         <p class="tagline">Tiket Hiburan, Olahraga, Event &amp; More</p>
@@ -369,7 +364,7 @@ h1,h2,h3,h4{line-height:1.3}
         <a class="fl" href="#/explore?cat=Wahana">Wahana</a>
       </div>
     </div>
-    <div style="margin-top:18px"><a class="fl" href="admin-v1.html">Dashboard Pemilik ETATIX</a></div>
+    <div style="margin-top:18px"><a class="fl" href="admin.html">Dashboard Pemilik ETATIX</a></div>
 <div class="footer-bottom">© 2026 ETATIX. Hak Cipta Dilindungi.</div>
   </div>
 </footer>
@@ -396,7 +391,7 @@ h1,h2,h3,h4{line-height:1.3}
 <div class="toastwrap" id="toasts" role="status" aria-live="polite"></div>
 
 <!-- Supabase JS v2 -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 
 <script>
 "use strict";
@@ -903,7 +898,7 @@ function renderDetail(app){
 
 function ticketCard(t){
   const ev=t.etx_order_items||{};const status=String(t.status||'valid');
-  return `<div class="tcard"><div class="timg"><img src="${esc(t.cover_image_url||PLACEHOLDER_IMG)}" alt="Tiket" width="272" height="136" loading="lazy" onerror="imgFallback(event)"></div><div class="tinfo"><span class="tstatus">${esc(status.toUpperCase())}</span><div class="ttitle">${esc(t.event_title||'Tiket Event')}</div><div class="tmeta">${I.ticket}<span>Kode tiket: <b>${esc(t.ticket_code)}</b></span></div><div class="tcode">Diterbitkan ${new Date(t.created_at).toLocaleString('id-ID')}</div></div></div>`;
+  return `<div class="tcard"><div class="timg"><img src="${esc(t.cover_image_url||PLACEHOLDER_IMG)}" alt="Tiket" onerror="imgFallback(event)"></div><div class="tinfo"><span class="tstatus">${esc(status.toUpperCase())}</span><div class="ttitle">${esc(t.event_title||'Tiket Event')}</div><div class="tmeta">${I.ticket}<span>Kode tiket: <b>${esc(t.ticket_code)}</b></span></div><div class="tcode">Diterbitkan ${new Date(t.created_at).toLocaleString('id-ID')}</div></div></div>`;
 }
 async function renderTickets(app){
   const sb=getSupabaseClient();
